@@ -1,0 +1,5 @@
+Django>=5.2,<5.3
+pyodbc>=5.1
+pandas>=2.2
+numpy>=1.26
+scikit-learn>=1.5

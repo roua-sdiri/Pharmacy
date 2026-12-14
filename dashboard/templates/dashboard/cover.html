@@ -1,0 +1,83 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block header %}{% endblock %}
+{% block content %}
+<section class="hero hero2">
+  <div class="deco">
+    <svg class="ecg" viewBox="0 0 400 80" preserveAspectRatio="none" style="left:5%;bottom:18px;width:42%;height:70px"><polyline points="0,44 90,44 112,44 132,12 152,72 172,32 188,44 400,44"/></svg>
+    <i class="orb" style="right:12%;top:-120px;width:400px;height:400px;background:rgba(79,163,247,.2)"></i>
+    <i class="orb" style="right:-90px;bottom:-190px;width:340px;height:340px;background:rgba(34,184,207,.22)"></i>
+    <img class="hero-art" src="{% static 'dashboard/img/meds.svg' %}" alt="">
+  </div>
+  <div class="hero-t">
+    <span class="hello" data-hello>Welcome</span>
+    <h1>{{ user.first_name|default:user.username }}, here is your pharmacy at a glance.</h1>
+    <p>Explore sales, products, customers, inventory and suppliers &mdash; and let the AI Lab tell you what is coming next.</p>
+    <div class="hero-actions">
+      <a class="btn-pill" href="{% url 'ai_lab' %}" data-icon="ai">Open AI Lab</a>
+      <a class="btn-ghost" href="{% url 'analytics' 'sales' %}">Sales dashboard</a>
+    </div>
+  </div>
+</section>
+
+{% if ai %}
+<section class="live-row">
+  <div class="live reveal" style="--lc:var(--blue)"><span>Forecast revenue · next 30 days</span><b data-count="{{ ai.forecast.summary.next30_revenue }}" data-format="k" data-suffix=" TND">0</b><small>after {{ ai.forecast.last_date }}</small></div>
+  <div class="live reveal" style="--lc:var(--cyan);--d:.08s"><span>Versus the last 30 days</span><b class="{% if ai.forecast.summary.change_pct >= 0 %}up{% else %}down{% endif %}" data-count="{{ ai.forecast.summary.change_pct }}" data-format="pct">0</b><small>expected change in revenue</small></div>
+  <div class="live reveal" style="--lc:var(--coral);--d:.16s"><span>Urgent restocks</span><b data-count="{{ ai_urgent_total }}">0</b><small>fast sellers out or at high risk</small></div>
+  <div class="live reveal" style="--lc:var(--indigo);--d:.24s"><span>Stock alerts accuracy</span><b data-count="{% widthratio ai.stockout.metrics.recall 1 100 %}" data-suffix=" %">0</b><small>of the products that really ran out were warned about in advance</small></div>
+</section>
+
+<section class="split">
+  <article class="panel reveal">
+    <h3>Needs attention today <span class="tag">AI · {{ ai.stockout.as_of }}</span></h3>
+    {% if ai_urgent %}
+    <ul class="todo">
+      {% for p in ai_urgent %}
+      <li><span>{{ p.name }}</span><em class="lv {{ p.level }}">{% if p.level == 'out' %}Out of stock{% else %}{% widthratio p.prob 1 100 %}% risk{% endif %}</em><small>{{ p.daily }} units/day · stock {{ p.balance|floatformat:0 }}{% if p.supplier %} · {{ p.supplier }}{% endif %}</small></li>
+      {% endfor %}
+    </ul>
+    <p style="margin-top:12px;font-size:12.5px"><a href="{% url 'ai_lab' %}#stockout" style="color:var(--blue);font-weight:600">Review all {{ ai_urgent_total }} products and download the reorder list ›</a></p>
+    {% else %}<div class="empty">Nothing urgent right now. Great job!</div>{% endif %}
+  </article>
+  <article class="panel reveal" style="--d:.1s">
+    <h3>Revenue outlook <span class="tag">30-day forecast</span></h3>
+    <svg id="spark" viewBox="0 0 400 150" preserveAspectRatio="none" style="width:100%;height:230px"></svg>
+    <p style="font-size:12px;color:var(--muted);margin-top:8px">Solid line: last 60 days. Dashed: forecast with an 80% range.</p>
+  </article>
+</section>
+{% else %}
+<section class="live-row"><div class="live" style="grid-column:1/-1" data-await-ai>
+  {% if ai_status.state == 'no_data' %}<span>AI Lab</span><b>No data found</b><small>Put the CSV files in the Data/ folder (or set PHARMA_DATA_DIR) and refresh.</small>
+  {% elif ai_status.state == 'error' %}<span>AI Lab</span><b>Training failed</b><small>{{ ai_status.error }}</small>
+  {% else %}<div class="empty"><i class="spin"></i><span>The AI Lab is training its models on your data for the first time&hellip; this page refreshes by itself.</span></div>{% endif %}
+</div></section>
+{% endif %}
+
+<section class="tiles dashboard-tiles six">
+  <a class="tile reveal" href="{% url 'analytics' 'sales' %}" style="--a:var(--blue);--b:var(--sky)"><div class="art"><span class="ring" data-icon="trend"></span></div><h2>Sales</h2><p>Revenue, orders and product performance</p><span class="open">Open ›</span></a>
+  <a class="tile reveal" href="{% url 'analytics' 'products' %}" style="--a:var(--indigo);--b:#879bff;--d:.05s"><div class="art"><span class="ring" data-icon="box"></span></div><h2>Products</h2><p>Product families, volume and margin</p><span class="open">Open ›</span></a>
+  <a class="tile reveal" href="{% url 'analytics' 'customers' %}" style="--a:var(--coral);--b:#ffa57d;--d:.1s"><div class="art"><span class="ring" data-icon="user"></span></div><h2>Customers</h2><p>Customer value and activity</p><span class="open">Open ›</span></a>
+  <a class="tile reveal" href="{% url 'analytics' 'inventory' %}" style="--a:var(--cyan);--b:#1b829e;--d:.15s"><div class="art"><span class="ring" data-icon="box"></span></div><h2>Inventory</h2><p>Stock levels and exposure</p><span class="open">Open ›</span></a>
+  <a class="tile reveal" href="{% url 'analytics' 'suppliers' %}" style="--a:var(--amber);--b:#fad278;--d:.2s"><div class="art"><span class="ring" data-icon="dashboard"></span></div><h2>Suppliers</h2><p>Purchases and supplier coverage</p><span class="open">Open ›</span></a>
+  <a class="tile ai reveal" href="{% url 'ai_lab' %}" style="--a:var(--cyan);--b:var(--indigo);--d:.25s"><div class="art"><span class="ring" data-icon="ai"></span></div><h2>AI Lab</h2><p>Forecasts and stock alerts</p><span class="open">Open ›</span></a>
+</section>
+{% if ai %}{{ ai.forecast|json_script:"spark-data" }}{% endif %}
+{% endblock %}
+{% block scripts %}
+{% if ai %}<script>
+(() => {
+  const d = JSON.parse(document.getElementById('spark-data').textContent), svg = document.getElementById('spark');
+  const h = d.history.revenue, f = d.forecast.revenue, lo = d.forecast.low, hi = d.forecast.high, n = h.length + f.length;
+  const max = Math.max(...h, ...hi) * 1.05, X = i => 8 + i * (384 / (n - 1)), Y = v => 140 - (v / max) * 128;
+  const pts = (a, o) => a.map((v, i) => `${X(i + o).toFixed(1)},${Y(v).toFixed(1)}`).join(' ');
+  const band = hi.map((v, i) => `${X(h.length + i)},${Y(v)}`).concat(lo.map((v, i) => `${X(h.length + lo.length - 1 - i)},${Y(lo[lo.length - 1 - i])}`)).join(' ');
+  svg.innerHTML = `<defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1e6fd9" stop-opacity=".28"/><stop offset="1" stop-color="#1e6fd9" stop-opacity="0"/></linearGradient></defs>
+   <polygon points="${band}" fill="#22b8cf" opacity=".18"/>
+   <polygon points="${pts(h, 0)} ${X(h.length - 1)},140 ${X(0)},140" fill="url(#g)"/>
+   <polyline points="${pts(h, 0)}" fill="none" stroke="#1e6fd9" stroke-width="2.5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+   <polyline points="${X(h.length - 1)},${Y(h[h.length - 1])} ${pts(f, h.length)}" fill="none" stroke="#22b8cf" stroke-width="2.5" stroke-dasharray="6 5" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+   <line x1="${X(h.length - 1)}" x2="${X(h.length - 1)}" y1="6" y2="140" stroke="#9fb4d1" stroke-dasharray="3 4"/>`;
+})();
+</script>{% endif %}
+{% endblock %}

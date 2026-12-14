@@ -1,0 +1,13 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<section class="kpis k4">
+  <div class="kpi" style="--c:var(--blue)"><span>Customers</span><b id="k-cust">–</b><i class="badge" data-icon="user"></i></div>
+  <div class="kpi" style="--c:var(--cyan)"><span>Average basket</span><b id="k-basket">–</b><i class="badge" data-icon="box"></i></div>
+  <div class="kpi" style="--c:var(--indigo)"><span>Repeat rate</span><b id="k-repeat">–</b><i class="badge" data-icon="trend"></i></div>
+  <div class="kpi" style="--c:var(--amber)"><span>Top segment</span><b id="k-top">–</b><i class="badge" data-icon="cross"></i></div>
+</section>
+<section class="g two" style="--rows:3">
+  <div class="card span" style="--c:var(--indigo)"><h3>Customer segments · purchases vs spend</h3><div class="chart"><canvas id="c-seg"></canvas></div></div>
+  <div class="segstack" id="segs"></div>
+</section>
+{% endblock %}

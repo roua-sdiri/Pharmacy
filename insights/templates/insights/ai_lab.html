@@ -1,0 +1,175 @@
+{% extends "dashboard/base.html" %}
+{% load static %}
+{% block head %}<link rel="stylesheet" href="{% static 'insights/css/ai.css' %}?v=6">{% endblock %}
+{% block header %}
+<header class="ai-top">
+  <div class="deco">
+    <svg class="ecg" viewBox="0 0 400 80" preserveAspectRatio="none" style="left:34%;bottom:8px;width:30%;height:56px"><polyline points="0,44 90,44 112,44 132,12 152,72 172,32 188,44 400,44"/></svg>
+    <i class="orb" style="right:10%;top:-140px;width:320px;height:320px;background:rgba(34,184,207,.25)"></i>
+    <i class="orb" style="right:-50px;top:50px;width:200px;height:200px;background:rgba(91,108,242,.3)"></i>
+  </div>
+  <img class="top-art" src="{% static 'dashboard/img/meds.svg' %}" alt="">
+  <div class="ttl"><h1>AI Lab</h1><p>{{ subtitle }}</p></div>
+  <div class="ai-tools">
+    <span class="fresh {% if status.state == 'training' %}busy{% endif %}" id="fresh">
+      {% if status.state == 'training' %}<i class="spin sm"></i> Training…
+      {% elif results %}<i class="dot"></i> Predictions updated <span id="trained-at" data-iso="{{ results.meta.trained_at }}"></span>
+      {% else %}Not trained yet{% endif %}
+    </span>
+    <button class="ghost" id="retrain" type="button">↻ Refresh predictions</button>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+{% if not results %}
+<div class="panel ai-wait" data-await-ai>
+  {% if status.state == 'no_data' %}<h3>No data found</h3><p>Please check that the data files are in the Data folder, then reload this page.</p>
+  {% elif status.state == 'error' %}<h3>Something went wrong</h3><p>The predictions could not be prepared. Click “Refresh predictions” to try again.</p>
+  {% else %}<i class="spin"></i><h3>Preparing your predictions for the first time…</h3><p>This takes about 20 seconds. The page refreshes by itself when everything is ready.</p>{% endif %}
+</div>
+{% else %}
+<nav class="tabs" role="tablist">
+  <button role="tab" data-tab="forecast" class="on">Sales forecast</button>
+  <button role="tab" data-tab="stockout">Stock alerts <b class="count">{{ results.stockout.counts.high|add:results.stockout.counts.out }}</b></button>
+  <button role="tab" data-tab="orders">Supplier orders</button>
+  <button role="tab" data-tab="segments">Customer groups</button>
+  <button role="tab" data-tab="products">Product groups</button>
+  <button role="tab" data-tab="recs">Recommendations</button>
+  <button role="tab" data-tab="anomalies">Unusual activity</button>
+  <button role="tab" data-tab="quality">How reliable?</button>
+</nav>
+
+<!-- ============ FORECAST ============ -->
+<section class="tabpane" data-pane="forecast">
+  <div class="tabbanner b-forecast"><div><h2>Sales forecast</h2><p>What the next 30 days should look like, day by day.</p></div><span class="bi">🔮</span></div>
+  <div class="kpi-row" id="f-kpis"></div>
+  <div class="grid2">
+    <article class="panel">
+      <h3>Daily sales: last 60 days and next 30 days
+        <span class="seg-toggle" id="f-metric"><button data-m="revenue" class="on">Revenue</button><button data-m="units">Units</button></span></h3>
+      <div class="chart-box tall"><canvas id="f-chart" aria-label="Sales forecast"></canvas></div>
+      <p class="hint" id="f-hint"></p>
+    </article>
+    <article class="panel">
+      <h3>What the AI notices</h3>
+      <ul class="insights" id="f-insights"></ul>
+    </article>
+  </div>
+  <div class="grid2 cal-row">
+    <article class="panel"><h3>Calendar of the next 30 days <small>darker = more revenue expected</small></h3><div class="cal" id="f-cal"></div><div class="cal-leg"><span>low</span><i></i><span>high</span><em>closed day</em></div></article>
+    <article class="panel"><h3>Average open day by weekday</h3><div class="chart-box short" style="height:250px"><canvas id="f-weekday" aria-label="Revenue by weekday"></canvas></div></article>
+  </div>
+</section>
+
+<!-- ============ STOCKOUT ============ -->
+<section class="tabpane" data-pane="stockout" hidden>
+  <div class="tabbanner b-stock"><div><h2>Stock alerts</h2><p>Products that are out of stock, or likely to run out in the next 2 weeks.</p></div><span class="bi">🚨</span></div>
+  <div class="kpi-row" id="s-kpis"></div>
+  <article class="panel shelfbox"><h3>The critical shelf <small>fast sellers that are empty or about to be</small></h3><div class="shelf" id="s-shelf"></div><div class="board"></div></article>
+  <article class="panel controls">
+    <div class="ctl"><label for="s-search">Search product or supplier</label><input id="s-search" type="search" placeholder="e.g. magnesium, BIOHERBS…"></div>
+    <div class="ctl"><label>Status</label><div class="chips" id="s-levels">
+      <button data-l="all" class="on">All</button><button data-l="out">Out</button><button data-l="high">High</button><button data-l="medium">Medium</button><button data-l="low">Low</button></div></div>
+    <div class="ctl"><label for="s-lead">Supplier delivery time: <b id="s-lead-v">7</b> days</label><input id="s-lead" type="range" min="0" max="30" value="7"></div>
+    <div class="ctl"><label for="s-cover">Days of stock to order: <b id="s-cover-v">14</b> days</label><input id="s-cover" type="range" min="1" max="60" value="14"></div>
+    <a class="dl" id="s-dl" href="#" download>⬇ Reorder list (CSV)</a>
+  </article>
+  <div class="grid2 wide-left">
+    <article class="panel tbl-panel">
+      <div class="scroll"><table class="tbl ai-tbl" id="s-table"><thead><tr>
+        <th data-s="name">Product</th><th data-s="balance" class="r">In stock</th><th data-s="daily" class="r">Sells / day</th><th data-s="cover" class="r">Days left</th>
+        <th data-s="prob">Chance of running out (14 days)</th><th data-s="qty" class="r">Suggested order</th></tr></thead><tbody></tbody></table></div>
+      <div class="pager"><span id="s-count"></span><div><button id="s-prev">‹</button><button id="s-next">›</button></div></div>
+    </article>
+    <div class="stack">
+      <article class="panel"><h3>Risk overview</h3><div class="chart-box short"><canvas id="s-donut" aria-label="Products by risk level"></canvas></div></article>
+      <article class="panel"><h3>Why products are flagged</h3><div class="chart-box short"><canvas id="s-imp" aria-label="Reasons for the alerts"></canvas></div></article>
+    </div>
+  </div>
+</section>
+
+<!-- ============ SUPPLIER ORDERS ============ -->
+<section class="tabpane" data-pane="orders" hidden>
+  <div class="tabbanner b-orders"><div><h2>Supplier orders</h2><p>Purchase orders written for you, one slip per supplier.</p></div><span class="bi">🧾</span></div>
+  <div class="kpi-row" id="o-kpis"></div>
+  <article class="panel controls">
+    <div class="ctl"><label for="o-lead">Supplier delivery time: <b id="o-lead-v">7</b> days</label><input id="o-lead" type="range" min="0" max="30" value="7"></div>
+    <div class="ctl"><label for="o-cover">Days of stock to order: <b id="o-cover-v">14</b> days</label><input id="o-cover" type="range" min="1" max="60" value="14"></div>
+    <label class="check2"><input type="checkbox" id="o-medium"> Include medium-risk products</label>
+    <a class="dl" id="o-all" href="#" download>⬇ All orders (CSV)</a>
+  </article>
+  <div id="o-list" class="receipts"></div>
+  <p class="hint">Orders are prepared automatically for products that are out of stock or likely to run out, grouped by each product’s usual supplier.</p>
+</section>
+
+<!-- ============ SEGMENTS ============ -->
+<section class="tabpane" data-pane="segments" hidden>
+  <div class="tabbanner b-cust"><div><h2>Customer groups</h2><p>Who your customers really are, grouped by how they buy.</p></div><span class="bi">👥</span></div>
+  <div class="kpi-row" id="g-kpis"></div>
+  <div class="segcards" id="g-cards"></div>
+  <div class="grid2">
+    <article class="panel"><h3>Customer map <small>each dot is a customer</small></h3><div class="chart-box tall"><canvas id="g-scatter" aria-label="Customer segments"></canvas></div><p class="hint" id="g-note"></p></article>
+    <article class="panel tbl-panel"><h3 style="padding:8px 14px 0">Customers</h3>
+      <div class="chips" id="g-filter" style="padding:4px 14px"><button data-s="all" class="on">All</button><button data-s="Champions">Champions</button><button data-s="Regulars">Regulars</button><button data-s="At risk / dormant">At risk</button></div>
+      <div class="scroll"><table class="tbl ai-tbl" id="g-table"><thead><tr><th>Customer</th><th>Segment</th><th class="r">Days since</th><th class="r">Orders</th><th class="r">Revenue</th></tr></thead><tbody></tbody></table></div></article>
+  </div>
+</section>
+
+<!-- ============ PRODUCT SEGMENTS ============ -->
+<section class="tabpane" data-pane="products" hidden>
+  <div class="tabbanner b-prod"><div><h2>Product groups</h2><p>Your products sorted into lanes by how well they sell.</p></div><span class="bi">🧴</span></div>
+  <div class="kpi-row" id="p-kpis"></div>
+  <div class="lanes" id="p-lanes"></div>
+  <div class="grid2">
+    <article class="panel"><h3>Product map <small>each dot is a product (sample)</small></h3><div class="chart-box tall"><canvas id="p-scatter" aria-label="Product segments"></canvas></div><p class="hint" id="p-note"></p></article>
+    <article class="panel tbl-panel"><h3 style="padding:8px 14px 0">Products by revenue</h3>
+      <div class="ctl" style="padding:4px 14px"><input id="p-search" type="search" placeholder="Search a product…"></div>
+      <div class="chips" id="p-filter" style="padding:6px 14px"></div>
+      <div class="scroll"><table class="tbl ai-tbl" id="p-table"><thead><tr><th>Product</th><th>Segment</th><th class="r">Units</th><th class="r">Days sold</th><th class="r">Days since</th></tr></thead><tbody></tbody></table></div></article>
+  </div>
+</section>
+
+<!-- ============ RECOMMENDATIONS ============ -->
+<section class="tabpane" data-pane="recs" hidden>
+  <div class="tabbanner b-recs"><div><h2>Shoppers also buy…</h2><p>Products that customers often take together. Use them for advice at the counter and for bundle offers.</p></div><span class="bi">🛒</span></div>
+  <div class="stat-strip" id="r-kpis"></div>
+  <div class="feat" id="r-feature"></div>
+  <article class="panel controls rec-tools"><div class="ctl grow"><label for="r-search">Find ideas for a product</label><input id="r-search" type="search" placeholder="Type a product or brand, e.g. selenium, APOTHICA…"></div>
+    <div class="ctl"><label>Popular brands</label><div class="chips" id="r-chips"></div></div></article>
+  <div class="recs" id="r-cards"></div>
+  <details class="morelist"><summary>See more ideas as a list</summary>
+    <div class="scroll"><table class="tbl ai-tbl" id="r-table"><thead><tr><th>If a shopper buys…</th><th>…suggest</th><th class="r">Bought together</th><th class="r">Match</th></tr></thead><tbody></tbody></table></div></details>
+  <p class="hint" id="r-note"></p>
+</section>
+
+<!-- ============ ANOMALIES ============ -->
+<section class="tabpane darkroom" data-pane="anomalies" hidden>
+  <div class="tabbanner b-anom"><div><h2>Unusual activity radar</h2><p>Odd orders, customers who went quiet and suspicious buying. Check each case.</p></div><div class="radar"><i style="left:62%;top:30%"></i><i style="left:30%;top:58%"></i><i style="left:70%;top:70%"></i></div></div>
+  <div class="kpi-row" id="a-kpis"></div>
+  <article class="panel tbl-panel darkpanel">
+    <div class="chips" id="a-case" style="padding:12px 14px"><button data-c="quantity" class="on">Unusually large orders</button><button data-c="stopped">Regular customers who stopped</button><button data-c="suspicious">Suspicious purchasing</button>
+      <label class="check2" id="a-med-wrap" hidden style="margin-left:auto;padding:0"><input type="checkbox" id="a-med"> Medicines only (tablets, capsules, syrups…)</label></div>
+    <div class="cases" id="a-cases"></div>
+    <p class="hint" id="a-hint" style="padding:6px 16px 4px"></p>
+  </article>
+</section>
+
+<!-- ============ QUALITY ============ -->
+<section class="tabpane" data-pane="quality" hidden>
+  <div class="tabbanner b-quality"><div><h2>How reliable is the AI?</h2><p>Every prediction is tested on data the AI has never seen.</p></div><span class="bi">🎯</span></div>
+  <div class="gauges" id="q-gauges"></div>
+  <article class="panel prose"><h3>How it works, in simple words</h3>
+    <p><b>Sales forecast.</b> The AI studies past sales day by day and predicts the next 30 days.</p>
+    <p><b>Stock alerts.</b> For every product it watches the stock level and how fast it sells, and warns you when it is likely to run out within 2 weeks.</p>
+    <p><b>Groups and unusual activity.</b> It groups customers and products that behave alike, and flags orders that look very different from the usual.</p>
+    <p><b>Always up to date.</b> The predictions refresh by themselves when new data arrives.</p>
+    <p class="warn"><b>Good to know:</b> <span id="q-note"></span></p></article>
+  <details class="morelist tech"><summary>Technical details (for the project report)</summary>
+    <div class="kpi-row" id="q-kpis" style="margin-top:14px"></div>
+    <div class="grid2"><article class="panel"><h3>Forecast methods compared <small>lower error is better</small></h3><table class="tbl" id="q-forecast"></table>
+      <h3 style="margin-top:20px">Stock-alert models compared</h3><table class="tbl" id="q-stock"></table></article><article class="panel"><p class="hint" id="q-tech"></p></article></div></details>
+</section>
+{{ results|json_script:"ai-data" }}
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if results %}<script src="{% static 'insights/js/ai.js' %}?v=4"></script><script src="{% static 'insights/js/ai_extra.js' %}?v=8"></script>{% else %}<script>document.getElementById('retrain')?.addEventListener('click',()=>fetch('/ai/retrain/',{method:'POST',headers:{'X-CSRFToken':document.cookie.match(/csrftoken=([^;]+)/)?.[1]||''}}).then(()=>location.reload()));</script>{% endif %}{% endblock %}

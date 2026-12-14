@@ -1,0 +1,35 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{% block title %}Sign in{% endblock %} · Pharmacy Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'accounts/css/auth.css' %}?v=1">
+</head>
+<body>
+<div class="stage" aria-hidden="true">
+  <i class="blob b1"></i><i class="blob b2"></i><i class="blob b3"></i>
+  <i class="cap c1"></i><i class="cap c2"></i><i class="cap c3"></i><i class="cap c4"></i><i class="round r1"></i><i class="round r2"></i>
+  <svg class="ecg" viewBox="0 0 600 120" preserveAspectRatio="none"><polyline points="0,70 150,70 180,70 205,18 235,110 262,46 285,70 600,70"/></svg>
+</div>
+<main class="auth">
+  <section class="pitch">
+    <a class="brand" href="/"><span class="mark"><svg viewBox="0 0 24 24"><path d="M12 4v16M4 12h16"/></svg></span>Pharmacy Analytics</a>
+    <h1>{% block pitch_title %}Your pharmacy,<br>understood in real time.{% endblock %}</h1>
+    <p>Sales, stock and suppliers in one place &mdash; with an AI Lab that forecasts demand and warns you before a product runs out.</p>
+    <ul class="feats">
+      <li><b>30-day</b><span>demand forecast</span></li>
+      <li><b>14-day</b><span>stock alerts</span></li>
+      <li><b>1-click</b><span>reorder list</span></li>
+    </ul>
+    <img class="meds" src="{% static 'dashboard/img/meds.svg' %}" alt="Medicine bottle, blister pack and capsules">
+  </section>
+  <section class="card">
+    {% if messages %}<div class="msgs">{% for m in messages %}<div class="msg {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+    {% block form %}{% endblock %}
+  </section>
+</main>
+<script src="{% static 'accounts/js/auth.js' %}?v=1"></script>
+</body>
+</html>

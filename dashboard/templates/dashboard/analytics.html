@@ -1,0 +1,88 @@
+{% extends "dashboard/base.html" %}
+{% block header %}
+<header class="data-top dashboard-top">
+  <div class="dashboard-heading">
+    <h1>{{ title }}</h1>
+    <p>{{ subtitle }}</p>
+  </div>
+  <form class="dashboard-filters" id="dashboard-filters" aria-label="Dashboard filters">
+    {% for control in filter_controls %}
+    <label class="dashboard-filter">
+      <span>{{ control.label }}</span>
+      <select name="{{ control.key }}" data-filter="{{ control.key }}">
+        {% for option in control.options %}
+        <option value="{{ option.value }}" {% if option.value == control.value %}selected{% endif %}>{{ option.label }}</option>
+        {% endfor %}
+      </select>
+    </label>
+    {% endfor %}
+  </form>
+</header>
+{% endblock %}
+{% block content %}
+<div class="dashboard-content" data-dashboard="{{ kind }}">
+  <section class="kpis dashboard-kpis" data-kpi-count="{{ kpis|length }}" aria-label="Key performance indicators">
+    {% for item in kpis %}
+    <button class="kpi dashboard-kpi" type="button" data-kpi-index="{{ forloop.counter0 }}" data-kpi-detail="{{ item.detail }}">
+      <span>{{ item.label }}</span>
+      <b data-kpi-value>{{ item.display }}</b>
+    </button>
+    {% endfor %}
+  </section>
+
+  <div class="active-filters" id="active-filters" aria-live="polite" hidden></div>
+  <section class="analysis-panel" id="analysis-panel" aria-live="polite" hidden>
+    <div class="analysis-panel-heading">
+      <div><span class="eyebrow">SELECTION ANALYSIS</span><h2 id="analysis-title"></h2></div>
+      <button class="analysis-close" id="analysis-close" type="button" aria-label="Close analysis">×</button>
+    </div>
+    <div class="analysis-results" id="analysis-results"></div>
+  </section>
+
+  {% if kind == "sales" %}
+  <section class="chart-grid sales-grid" aria-label="Sales visualizations">
+    <article class="card chart-card" data-chart="weekdays"><h3>Sales by weekday</h3><div class="chart-area"><canvas id="chart-weekdays" aria-label="Sales by weekday"></canvas></div></article>
+    <article class="card chart-card" data-chart="cumulative"><h3>Cumulative revenue</h3><div class="chart-area"><canvas id="chart-cumulative" aria-label="Cumulative revenue"></canvas></div></article>
+    <article class="card chart-card" data-chart="cities"><h3>Revenue by city</h3><div class="chart-area"><canvas id="chart-cities" aria-label="Revenue by city"></canvas></div></article>
+    <article class="card chart-card" data-chart="top_products"><h3>Top 10 products by revenue</h3><div class="chart-area"><canvas id="chart-top-products" aria-label="Top ten products by revenue"></canvas></div></article>
+    <article class="card chart-card" data-chart="monthly"><h3>Monthly revenue and quantity</h3><div class="chart-area"><canvas id="chart-monthly" aria-label="Monthly revenue and units sold"></canvas></div></article>
+  </section>
+  {% elif kind == "products" %}
+  <section class="chart-grid products-grid" aria-label="Product visualizations">
+    <article class="card chart-card" data-chart="monthly"><h3>Sales vs purchases by month</h3><div class="chart-area"><canvas id="chart-monthly" aria-label="Monthly units sold and purchased"></canvas></div></article>
+    <article class="card chart-card" data-chart="quantity_trend"><h3>Sold quantity trend</h3><div class="chart-area"><canvas id="chart-quantity-trend" aria-label="Monthly quantities sold"></canvas></div></article>
+    <article class="card chart-card" data-chart="sale_types"><h3>Revenue by sale type</h3><div class="chart-area"><canvas id="chart-sale-types" aria-label="Revenue by sale document type"></canvas></div></article>
+    <article class="card chart-card" data-chart="top_products"><h3>Top 10 products by quantity sold</h3><div class="chart-area"><canvas id="chart-top-products" aria-label="Top ten products by quantity sold"></canvas></div></article>
+    <article class="card chart-card" data-chart="profitability"><h3>Volume vs profitability</h3><div class="chart-area"><canvas id="chart-profitability" aria-label="Product sales volume and margin rate"></canvas></div></article>
+  </section>
+  {% elif kind == "customers" %}
+  <section class="chart-grid customers-grid" aria-label="Customer visualizations">
+    <article class="card chart-card" data-chart="city_revenue"><h3>Revenue by city</h3><div class="chart-area"><canvas id="chart-city-revenue" aria-label="Revenue by city"></canvas></div></article>
+    <article class="card chart-card" data-chart="monthly_revenue"><h3>Revenue by month</h3><div class="chart-area"><canvas id="chart-monthly-revenue" aria-label="Monthly customer revenue"></canvas></div></article>
+    <article class="card chart-card" data-chart="city_customers"><h3>Customers by city</h3><div class="chart-area"><canvas id="chart-city-customers" aria-label="Customers by city"></canvas></div></article>
+    <article class="card chart-card" data-chart="customer_revenue"><h3>Revenue by customer</h3><div class="chart-area"><canvas id="chart-customer-revenue" aria-label="Revenue by customer"></canvas></div></article>
+    <article class="card chart-card" data-chart="monthly_orders"><h3>Revenue and number of orders by month</h3><div class="chart-area"><canvas id="chart-monthly-orders" aria-label="Monthly revenue and order count"></canvas></div></article>
+  </section>
+  {% elif kind == "inventory" %}
+  <section class="chart-grid inventory-grid" aria-label="Inventory visualizations">
+    <article class="card chart-card" data-chart="month_stock"><h3>Current Stock by MonthName</h3><div class="chart-area"><canvas id="chart-month-stock" aria-label="Current stock by month name"></canvas></div></article>
+    <article class="card chart-card" data-chart="yearmonth_stock"><h3>Current Stock by YearMonth</h3><div class="chart-area"><canvas id="chart-yearmonth-stock" aria-label="Current stock by year and month"></canvas></div></article>
+    <article class="card chart-card" data-chart="stock_flow"><h3>Stock In and Stock Out</h3><div class="chart-area"><canvas id="chart-stock-flow" aria-label="Stock in and stock out"></canvas></div></article>
+    <article class="card chart-card" data-chart="shortage_gap"><h3>Shortage Gap by YearMonth</h3><div class="chart-area shortage-list" id="shortage-list" role="list"></div></article>
+    <article class="card chart-card" data-chart="stock_turnover"><h3>Stock In, Stock Out and Inventory Turnover by YearMonth</h3><div class="chart-area"><canvas id="chart-stock-turnover" aria-label="Monthly stock flow and turnover"></canvas></div></article>
+  </section>
+  {% elif kind == "suppliers" %}
+  <section class="chart-grid suppliers-grid" aria-label="Supplier visualizations">
+    <article class="card chart-card" data-chart="city_volume"><h3>Supplied volume by city</h3><div class="chart-area"><canvas id="chart-city-volume" aria-label="Supplier purchasing volume by city"></canvas></div></article>
+    <article class="card chart-card" data-chart="cumulative_volume"><h3>Cumulative supplied volume</h3><div class="chart-area"><canvas id="chart-cumulative-volume" aria-label="Cumulative supplier purchasing volume"></canvas></div></article>
+    <article class="card chart-card" data-chart="monthly_volume"><h3>Supplied volume and quantity by month</h3><div class="chart-area"><canvas id="chart-monthly-volume" aria-label="Monthly supplier volume and quantity"></canvas></div></article>
+    <article class="card chart-card" data-chart="top_suppliers"><h3>Top 10 Suppliers</h3><div class="chart-area"><canvas id="chart-top-suppliers" aria-label="Top ten suppliers by volume"></canvas></div></article>
+  </section>
+  {% endif %}
+</div>
+{{ kpis|json_script:"dashboard-kpis" }}
+{{ charts|json_script:"dashboard-charts" }}
+{{ filters|json_script:"dashboard-filters-data" }}
+{{ filter_controls|json_script:"dashboard-controls" }}
+{{ active_filters|json_script:"dashboard-active-filters" }}
+{% endblock %}

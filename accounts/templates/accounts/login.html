@@ -1,0 +1,16 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Sign in{% endblock %}
+{% block form %}
+<h2>Welcome back</h2>
+<p class="sub">Sign in to open your dashboards.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ next }}">
+  {% if form.non_field_errors %}<div class="err-box">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <label class="fld"><span>Username</span>{{ form.username }}{% if form.username.errors %}<em>{{ form.username.errors.0 }}</em>{% endif %}</label>
+  <label class="fld pw"><span>Password</span>{{ form.password }}<button type="button" class="eye" data-eye aria-label="Show password">Show</button>{% if form.password.errors %}<em>{{ form.password.errors.0 }}</em>{% endif %}</label>
+  <label class="check">{{ form.remember }}<span>Keep me signed in</span></label>
+  <button class="btn" type="submit">Sign in</button>
+</form>
+<p class="alt">New here? <a href="{% url 'signup' %}">Create an account</a></p>
+{% endblock %}

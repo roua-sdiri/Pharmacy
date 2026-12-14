@@ -1,0 +1,22 @@
+{% extends "accounts/auth_base.html" %}
+{% block title %}Create account{% endblock %}
+{% block pitch_title %}Join the team.<br>Make every stock decision count.{% endblock %}
+{% block form %}
+<h2>Create your account</h2>
+<p class="sub">It takes less than a minute.</p>
+<form method="post" novalidate>
+  {% csrf_token %}
+  {% if form.non_field_errors %}<div class="err-box">{{ form.non_field_errors.0 }}</div>{% endif %}
+  <div class="row2">
+    <label class="fld"><span>First name</span>{{ form.first_name }}{% if form.first_name.errors %}<em>{{ form.first_name.errors.0 }}</em>{% endif %}</label>
+    <label class="fld"><span>Last name</span>{{ form.last_name }}{% if form.last_name.errors %}<em>{{ form.last_name.errors.0 }}</em>{% endif %}</label>
+  </div>
+  <label class="fld"><span>Username</span>{{ form.username }}{% if form.username.errors %}<em>{{ form.username.errors.0 }}</em>{% endif %}</label>
+  <label class="fld"><span>Email</span>{{ form.email }}{% if form.email.errors %}<em>{{ form.email.errors.0 }}</em>{% endif %}</label>
+  <label class="fld pw"><span>Password</span>{{ form.password1 }}<button type="button" class="eye" data-eye aria-label="Show password">Show</button>{% if form.password1.errors %}<em>{{ form.password1.errors.0 }}</em>{% endif %}</label>
+  <div class="meter" data-meter><i></i><small>Use 8+ characters, mixing letters and numbers.</small></div>
+  <label class="fld"><span>Confirm password</span>{{ form.password2 }}{% if form.password2.errors %}<em>{{ form.password2.errors.0 }}</em>{% endif %}</label>
+  <button class="btn" type="submit">Create account</button>
+</form>
+<p class="alt">Already registered? <a href="{% url 'login' %}">Sign in</a></p>
+{% endblock %}

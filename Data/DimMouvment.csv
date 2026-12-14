@@ -1,0 +1,8 @@
+"MovementTypeKey","MovementType","Direction"
+"1","Initial stock","In"
+"2","Counter sale","Out"
+"3","Delivery note","Out"
+"4","Customer invoice","Out"
+"5","Supplier invoice (purchase)","In"
+"6","Correction","Adjust"
+"7","Other","Adjust"

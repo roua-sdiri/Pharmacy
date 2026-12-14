@@ -1,0 +1,72 @@
+{% load static %}<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>{{ title }} · Pharmacy Analytics</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{% static 'dashboard/css/app.css' %}?v=6">
+<link rel="stylesheet" href="{% static 'dashboard/css/shell.css' %}?v=1">
+{% block head %}{% endblock %}
+</head>
+<body data-page="{{ page }}">
+<nav class="side" aria-label="Primary navigation">
+  <a class="logo" href="{% url 'cover' %}" data-icon="cross" aria-label="Pharmacy Analytics"></a>
+  <a href="{% url 'cover' %}" data-icon="home" data-tip="Overview" aria-label="Overview" class="{% if page == 'cover' %}active{% endif %}"></a>
+  <a href="{% url 'analytics' 'sales' %}" data-icon="trend" data-tip="Sales" aria-label="Sales dashboard" class="{% if page == 'analytics_sales' %}active{% endif %}"></a>
+  <a href="{% url 'analytics' 'products' %}" data-icon="box" data-tip="Products" aria-label="Products dashboard" class="{% if page == 'analytics_products' %}active{% endif %}"></a>
+  <a href="{% url 'analytics' 'customers' %}" data-icon="user" data-tip="Customers" aria-label="Customers dashboard" class="{% if page == 'analytics_customers' %}active{% endif %}"></a>
+  <a href="{% url 'analytics' 'inventory' %}" data-icon="box" data-tip="Inventory" aria-label="Inventory dashboard" class="{% if page == 'analytics_inventory' %}active{% endif %}"></a>
+  <a href="{% url 'analytics' 'suppliers' %}" data-icon="dashboard" data-tip="Suppliers" aria-label="Suppliers dashboard" class="{% if page == 'analytics_suppliers' %}active{% endif %}"></a>
+  <a href="{% url 'ai_lab' %}" data-icon="ai" data-tip="AI Lab" aria-label="AI Lab" class="ai-link {% if page == 'ai_lab' %}active{% endif %}"></a>
+  {% if user.is_authenticated %}
+  <div class="side-foot">
+    <button type="button" class="bell" id="bell" data-icon="bell" aria-label="Alerts" aria-expanded="false">{% if ai_urgent_total %}<b>{% if ai_urgent_total > 99 %}99+{% else %}{{ ai_urgent_total }}{% endif %}</b>{% endif %}</button>
+    <button type="button" class="avatar" id="avatar" aria-label="Account menu" aria-expanded="false">{% if user.first_name %}{{ user.first_name|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}{% else %}{{ user.username|slice:":2"|upper }}{% endif %}</button>
+    <div class="pop bell-pop" id="bell-pop" hidden>
+      <h4>Needs attention</h4>
+      {% if ai_urgent %}
+        <ul>{% for p in ai_urgent|slice:":5" %}<li><span>{{ p.name }}</span><em class="lv {{ p.level }}">{% if p.level == 'out' %}Out{% else %}{% widthratio p.prob 1 100 %}%{% endif %}</em></li>{% endfor %}</ul>
+        <a href="{% url 'ai_lab' %}#stockout">See all {{ ai_urgent_total }} in AI Lab ›</a>
+      {% else %}
+        <p class="muted">{% if ai %}Nothing urgent right now.{% else %}The AI Lab is analysing your data…{% endif %}</p>
+      {% endif %}
+    </div>
+    <div class="pop user-pop" id="user-pop" hidden>
+      <strong>{{ user.get_full_name|default:user.username }}</strong>
+      <small>{{ user.email|default:user.username }}</small>
+      {% if user.is_staff %}<a href="/admin/">Manage users</a>{% endif %}
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button type="submit" data-icon="logout">Sign out</button></form>
+    </div>
+  </div>
+  {% endif %}
+</nav>
+{% if messages %}<div class="toasts" aria-live="polite">{% for m in messages %}<div class="toast {{ m.tags }}">{{ m }}</div>{% endfor %}</div>{% endif %}
+<main>
+{% block header %}
+<header class="top">
+  <div class="deco">
+    <svg class="ecg" viewBox="0 0 400 80" preserveAspectRatio="none"><polyline points="0,44 90,44 112,44 132,12 152,72 172,32 188,44 400,44"/></svg>
+    <i class="orb" style="right:14%;top:-120px;width:300px;height:300px;background:rgba(79,163,247,.22)"></i>
+    <i class="orb" style="right:-40px;top:40px;width:200px;height:200px;background:rgba(34,184,207,.2)"></i>
+    <i class="cap" style="right:20%;top:46px;width:120px;height:40px;transform:rotate(-28deg);opacity:.3"></i>
+    <i class="cap" style="right:30%;top:-4px;width:90px;height:30px;transform:rotate(35deg);opacity:.22;--c2:#fff;--c1:#4fa3f7"></i>
+  </div>
+  <div class="ttl"><h1>{{ title }}</h1><p>{{ subtitle }}</p></div>
+  <div class="tools">
+    <span class="mode {% if live %}live{% endif %}">{{ mode }}</span>
+    <label class="period"><span>Period</span>
+      <select id="period"><option value="3">Last 3 months</option><option value="6">Last 6 months</option><option value="12" selected>Last 12 months</option><option value="24">Last 24 months</option></select>
+    </label>
+  </div>
+</header>
+{% endblock %}
+<div id="banner" class="banner" hidden></div>
+<div class="wrap">{% block content %}{% endblock %}</div>
+</main>
+<script src="{% static 'dashboard/vendor/chart.umd.js' %}?v=4.4.7"></script>
+<script src="{% static 'dashboard/js/app.js' %}?v=9"></script>
+<script src="{% static 'dashboard/js/shell.js' %}?v=1"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

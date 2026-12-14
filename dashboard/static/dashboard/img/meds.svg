@@ -1,0 +1,33 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 520 360" role="img" aria-label="Medicine bottle, blister pack, box and capsules">
+<defs>
+<linearGradient id="amb" x1="0" x2="1"><stop offset="0" stop-color="#e8912e"/><stop offset=".45" stop-color="#ffc062"/><stop offset="1" stop-color="#d27a1f"/></linearGradient>
+<linearGradient id="cap" x1="0" x2="1"><stop offset="0" stop-color="#dfe9f7"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#c9d8ee"/></linearGradient>
+<linearGradient id="box" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4fa3f7"/><stop offset="1" stop-color="#1456b3"/></linearGradient>
+<linearGradient id="boxs" x1="0" x2="1"><stop offset="0" stop-color="#0f4aa0"/><stop offset="1" stop-color="#0a3478"/></linearGradient>
+<linearGradient id="foil" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f3f7fc"/><stop offset=".5" stop-color="#cfdbea"/><stop offset="1" stop-color="#eef3fa"/></linearGradient>
+<linearGradient id="c1" x1="0" x2="1"><stop offset=".5" stop-color="#fff"/><stop offset=".5" stop-color="#ff7a66"/></linearGradient>
+<linearGradient id="c2" x1="0" x2="1"><stop offset=".5" stop-color="#22b8cf"/><stop offset=".5" stop-color="#fff"/></linearGradient>
+<linearGradient id="c3" x1="0" x2="1"><stop offset=".5" stop-color="#5b6cf2"/><stop offset=".5" stop-color="#bfc8ff"/></linearGradient>
+<filter id="sh" x="-20%" y="-20%" width="140%" height="150%"><feDropShadow dx="0" dy="10" stdDeviation="9" flood-color="#04122e" flood-opacity=".35"/></filter>
+</defs>
+<ellipse cx="260" cy="338" rx="230" ry="16" fill="#04122e" opacity=".25"/>
+<!-- box -->
+<g filter="url(#sh)"><path d="M300 120 l92-30 v190 l-92 30z" fill="url(#boxs)"/><rect x="170" y="120" width="130" height="190" rx="8" fill="url(#box)"/>
+<path d="M170 128 h130" stroke="#fff" stroke-opacity=".25" stroke-width="3"/><circle cx="235" cy="190" r="34" fill="#fff"/><path d="M235 170v40M215 190h40" stroke="#1e6fd9" stroke-width="12" stroke-linecap="round"/>
+<rect x="190" y="246" width="90" height="8" rx="4" fill="#fff" opacity=".85"/><rect x="204" y="264" width="62" height="6" rx="3" fill="#fff" opacity=".5"/></g>
+<!-- bottle -->
+<g filter="url(#sh)"><rect x="52" y="130" width="118" height="180" rx="22" fill="url(#amb)"/><rect x="60" y="92" width="102" height="48" rx="12" fill="url(#cap)"/>
+<path d="M70 102v28M86 102v28M102 102v28M118 102v28M134 102v28M150 102v28" stroke="#9db3d1" stroke-width="3" opacity=".6"/>
+<rect x="62" y="168" width="98" height="96" rx="10" fill="#fff"/><path d="M111 184v32M95 200h32" stroke="#1e6fd9" stroke-width="9" stroke-linecap="round"/>
+<rect x="76" y="228" width="70" height="7" rx="3.5" fill="#9db3d1"/><rect x="84" y="244" width="54" height="6" rx="3" fill="#c9d8ee"/>
+<rect x="66" y="140" width="14" height="150" rx="7" fill="#fff" opacity=".22"/></g>
+<!-- blister -->
+<g filter="url(#sh)" transform="rotate(-9 390 250)"><rect x="318" y="196" width="170" height="108" rx="14" fill="url(#foil)"/>
+<g stroke="#9db3d1" stroke-width="1.5"><rect x="330" y="208" width="36" height="38" rx="18" fill="#e7f0fb" fill-opacity=".8"/><rect x="372" y="208" width="36" height="38" rx="18" fill="#e7f0fb" fill-opacity=".8"/><rect x="414" y="208" width="36" height="38" rx="18" fill="#e7f0fb" fill-opacity=".8"/>
+<rect x="330" y="254" width="36" height="38" rx="18" fill="#e7f0fb" fill-opacity=".8"/><rect x="372" y="254" width="36" height="38" rx="18" fill="#e7f0fb" fill-opacity=".8"/><rect x="414" y="254" width="36" height="38" rx="18" fill="#e7f0fb" fill-opacity=".8"/></g>
+<g fill="#ff7a66"><ellipse cx="348" cy="227" rx="11" ry="13"/><ellipse cx="390" cy="227" rx="11" ry="13"/><ellipse cx="432" cy="227" rx="11" ry="13"/><ellipse cx="348" cy="273" rx="11" ry="13"/><ellipse cx="390" cy="273" rx="11" ry="13"/></g>
+<g fill="#fff" opacity=".55"><ellipse cx="344" cy="221" rx="3.5" ry="5"/><ellipse cx="386" cy="221" rx="3.5" ry="5"/><ellipse cx="428" cy="221" rx="3.5" ry="5"/></g></g>
+<!-- loose capsules and tablets -->
+<g filter="url(#sh)"><rect x="300" y="296" width="92" height="32" rx="16" fill="url(#c1)" transform="rotate(-14 346 312)"/><rect x="396" y="300" width="78" height="28" rx="14" fill="url(#c2)" transform="rotate(8 435 314)"/>
+<rect x="196" y="318" width="70" height="26" rx="13" fill="url(#c3)" transform="rotate(-6 231 331)"/><circle cx="476" cy="168" r="22" fill="#fff"/><path d="M458 168h36" stroke="#c9d8ee" stroke-width="3"/><circle cx="440" cy="120" r="15" fill="#ffd9a3"/><path d="M430 120h20" stroke="#e8b46e" stroke-width="2.5"/></g>
+</svg>

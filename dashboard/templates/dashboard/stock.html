@@ -1,0 +1,14 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<section class="kpis k3">
+  <div class="kpi" style="--c:var(--coral)"><span>Products at risk</span><b id="k-risk">–</b><i class="badge" data-icon="alert"></i></div>
+  <div class="kpi" style="--c:var(--amber)"><span>Avg. days of stock</span><b id="k-days">–</b><i class="badge" data-icon="clock"></i></div>
+  <div class="kpi" style="--c:var(--blue)"><span>Stock value</span><b id="k-value">–</b><i class="badge" data-icon="coin"></i></div>
+</section>
+<section class="g two" style="--rows:2">
+  <div class="card span" style="--c:var(--coral)"><h3>Products to reorder</h3>
+    <div class="scroll"><table class="tbl" id="t-stock"><thead><tr><th>Product</th><th>Stock</th><th>Days left</th><th>Risk</th></tr></thead><tbody></tbody></table></div></div>
+  <div class="card" style="--c:var(--amber)"><h3>Risk level</h3><div class="chart"><canvas id="c-risk"></canvas></div></div>
+  <div class="card" style="--c:var(--blue)"><h3>Suppliers · stock value</h3><div class="chart"><canvas id="c-sup"></canvas></div></div>
+</section>
+{% endblock %}

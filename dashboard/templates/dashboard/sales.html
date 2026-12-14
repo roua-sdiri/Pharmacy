@@ -1,0 +1,16 @@
+{% extends "dashboard/base.html" %}
+{% block content %}
+<section class="kpis k4">
+  <div class="kpi" style="--c:var(--blue)"><span>Total sales</span><b id="k-total">–</b><i class="badge" data-icon="bars"></i></div>
+  <div class="kpi" style="--c:var(--cyan)"><span>Quantity sold</span><b id="k-qty">–</b><i class="badge" data-icon="box"></i></div>
+  <div class="kpi" style="--c:var(--indigo)"><span>Margin</span><b id="k-margin">–</b><i class="badge" data-icon="pct"></i></div>
+  <div class="kpi" style="--c:var(--amber)"><span>Vs last month</span><b id="k-growth">–</b><i class="badge" data-icon="trend"></i></div>
+</section>
+<section class="g two" style="--rows:2">
+  <div class="card span" style="--c:var(--blue)"><h3>Sales trend
+    <div class="toggle" id="metric"><button class="on" data-m="sales">Sales</button><button data-m="qty">Quantity</button></div></h3>
+    <div class="chart"><canvas id="c-trend"></canvas></div></div>
+  <div class="card" style="--c:var(--cyan)"><h3>Top products</h3><div class="chart"><canvas id="c-top"></canvas></div></div>
+  <div class="card" style="--c:var(--indigo)"><h3>Sales by category <button id="chip" class="chip" hidden></button></h3><div class="chart"><canvas id="c-cat"></canvas></div></div>
+</section>
+{% endblock %}
